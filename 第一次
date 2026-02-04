@@ -1,0 +1,67 @@
+#include <iostream>
+
+//定义LimitValue类
+template <typename T>
+class LimitValue {
+private:
+    //存储当前值、最小值、最大值
+    T current_value;
+    T min_value;
+    T max_value;
+
+    // 辅助函数：确保当前值在范围内
+    void clamp() {
+        if (current_value < min_value) {
+            current_value = min_value;
+        }
+        if (current_value > max_value) {
+            current_value = max_value;
+        }
+    }
+
+public:
+    //构造函数：用初始化列表给成员变量赋值
+    LimitValue(T init_val, T min_val, T max_val) 
+        : current_value(init_val), min_value(min_val), max_value(max_val) {
+        clamp(); // 初始化时就保证值在范围内
+    }
+
+    //重载operator=
+    LimitValue<T>& operator=(const T& new_val) {
+        current_value = new_val;
+        clamp(); // 赋值后修正范围
+        return *this;
+    }
+
+    //重载operator+=
+    LimitValue<T>& operator+=(const T& add_val) {
+        current_value += add_val;
+        clamp(); // 自增后修正范围
+        return *this;
+    }
+
+    //辅助函数：返回当前实际值
+    T val() const {
+        return current_value;
+    }
+};
+
+int main() {
+    //测试int类型
+    LimitValue<int> int_val(150, 0, 100);
+    std::cout << "int初始值（修正后）：" << int_val.val() << std::endl;
+
+    //测试赋值：赋值-20（会被修正为0）
+    int_val = -20;
+    std::cout << "int赋值后：" << int_val.val() << std::endl;
+
+    //测试+=：加50（0+50=50，在范围内）
+    int_val += 50;
+    std::cout << "int+=50后：" << int_val.val() << std::endl;
+
+    //测试float类型：范围[0.0, 1.0]，初始值1.5（修正为1.0）
+    LimitValue<float> float_val(1.5f, 0.0f, 1.0f);
+    std::cout << "float初始值（修正后）：" << float_val.val() << std::endl;
+
+    return 0;
+}
